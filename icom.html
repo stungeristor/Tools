@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=contain, minimal-ui">
+    <title>IcoM Tool</title>
+
+    <!-- Generic Web App & Theme -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <link rel="manifest" href="icon/icom-manifest.json">
+
+    <!-- Apple / iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Generic Web App & iOS Dynamic Theme Color -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a">
+    <meta name="apple-mobile-web-app-title" content="IcoM">
+    <link rel="apple-touch-icon" href="icon/tool-icon-192.png">
+
+    <!-- Windows / Microsoft Support -->
+    <meta name="msapplication-TileColor" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="msapplication-TileColor" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <meta name="msapplication-TileImage" content="icon/tool-icon-192.png">
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <!-- Standard Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/tool-icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/tool-icon-16.png">
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            margin: 0 auto;
+            width: 100%;
+            max-width: 770px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            padding: 6px;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .style-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .style-group label {
+            flex-direction: row;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .style-group input {
+            margin-top: 0;
+        }
+
+        #output {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .canvas-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            gap: 4px;
+        }
+
+        canvas {
+            border: 1px dashed #ccc;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="controls">
+            <label>Text:
+                <input type="text" id="textInput" value="ABC">
+            </label>
+            <label>Sizes (semicolon-separated):
+                <input type="text" id="sizesInput" value="512; 192; 32; 16">
+            </label>
+            <label>Text Size (for biggest canvas):
+                <input type="number" id="textSizeInput" value="210" min="12">
+            </label>
+            <label>Font Family:
+                <select id="fontFamilySelect">
+                    <option value="sans-serif">sans-serif</option>
+                    <option value="serif">serif</option>
+                    <option value="monospace">monospace</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Verdana">Verdana</option>
+                </select>
+            </label>
+            <div class="style-group">
+                <label><input type="checkbox" id="boldInput"> Bold</label>
+                <label><input type="checkbox" id="italicInput"> Italic</label>
+                <label><input type="checkbox" id="underlineInput"> Underline</label>
+                <label><input type="checkbox" id="strikeInput"> Strike</label>
+            </div>
+        </div>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('textInput');
+        const sizesInput = document.getElementById('sizesInput');
+        const textSizeInput = document.getElementById('textSizeInput');
+        const fontFamilySelect = document.getElementById('fontFamilySelect');
+        const boldInput = document.getElementById('boldInput');
+        const italicInput = document.getElementById('italicInput');
+        const underlineInput = document.getElementById('underlineInput');
+        const strikeInput = document.getElementById('strikeInput');
+        const output = document.getElementById('output');
+
+        function render() {
+            const text = textInput.value;
+            const baseTextSize = parseFloat(textSizeInput.value) || 0;
+            const fontFamily = fontFamilySelect.value;
+            const isBold = boldInput.checked;
+            const isItalic = italicInput.checked;
+            const isUnderline = underlineInput.checked;
+            const isStrike = strikeInput.checked;
+
+            const sizes = sizesInput.value
+                .split(';')
+                .map(s => parseInt(s.trim(), 10))
+                .filter(n => !isNaN(n) && n > 0);
+
+            output.innerHTML = '';
+            if (sizes.length === 0) return;
+
+            const maxSize = Math.max(...sizes);
+
+            sizes.forEach(size => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'canvas-wrapper';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, size, size);
+
+                const scaledFontSize = (baseTextSize * size) / maxSize;
+                const fontStyle = isItalic ? 'italic' : 'normal';
+                const fontWeight = isBold ? 'bold' : 'normal';
+
+                ctx.font = `${fontStyle} ${fontWeight} ${scaledFontSize}px "${fontFamily}"`;
+                ctx.fillStyle = '#000000';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const x = size / 2;
+                const y = size / 2;
+                ctx.fillText(text, x, y);
+
+                if ((isUnderline || isStrike) && text.length > 0) {
+                    const metrics = ctx.measureText(text);
+                    const textWidth = metrics.width;
+                    const lineThickness = Math.max(0.5, scaledFontSize * 0.06);
+
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = lineThickness;
+
+                    if (isUnderline) {
+                        const underlineY = y + scaledFontSize * 0.42;
+                        ctx.beginPath();
+                        ctx.moveTo(x - textWidth / 2, underlineY);
+                        ctx.lineTo(x + textWidth / 2, underlineY);
+                        ctx.stroke();
+                    }
+
+                    if (isStrike) {
+                        const strikeY = y;
+                        ctx.beginPath();
+                        ctx.moveTo(x - textWidth / 2, strikeY);
+                        ctx.lineTo(x + textWidth / 2, strikeY);
+                        ctx.stroke();
+                    }
+                }
+
+                const label = document.createElement('span');
+                label.textContent = `${size}px (font: ${scaledFontSize.toFixed(1)}px)`;
+
+                wrapper.appendChild(canvas);
+                wrapper.appendChild(label);
+                output.appendChild(wrapper);
+            });
+        }
+
+        textInput.addEventListener('input', render);
+        sizesInput.addEventListener('input', render);
+        textSizeInput.addEventListener('input', render);
+        fontFamilySelect.addEventListener('change', render);
+        boldInput.addEventListener('change', render);
+        italicInput.addEventListener('change', render);
+        underlineInput.addEventListener('change', render);
+        strikeInput.addEventListener('change', render);
+
+        render();
+    </script>
+</body>
+
+</html>

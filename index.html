@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=contain, minimal-ui">
+    <title>Tools</title>
+
+    <!-- Generic Web App & Theme -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <link rel="manifest" href="icon/tools-manifest.json">
+
+    <!-- Apple / iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Generic Web App & iOS Dynamic Theme Color -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a">
+    <meta name="apple-mobile-web-app-title" content="Tools">
+    <link rel="apple-touch-icon" href="icon/tool-icon-192.png">
+
+    <!-- Windows / Microsoft Support -->
+    <meta name="msapplication-TileColor" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="msapplication-TileColor" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <meta name="msapplication-TileImage" content="icon/tool-icon-192.png">
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <!-- Standard Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/tool-icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/tool-icon-16.png">
+    <style>
+        .container {
+            width: 100%;
+            max-width: 880px;
+            min-height: 90vh;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        a,
+        input {
+            font-size: 2.5em;
+            text-decoration: none;
+            font-family: inherit;
+            color: var(--color-link);
+        }
+
+        a:hover {
+            color: var(--color-link--hover);
+        }
+
+        a:active {
+            color: var(--color-link--active);
+        }
+
+        a:focus-visible {
+            color: var(--color-link--focus);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <p><a href="note.html">Note</a></p>
+        <p><a href="player.html">Video Player</a></p>
+        <p><a href="icom.html">IcoM</a></p>
+    </div>
+    <script src="./service-worker-register.js"></script>
+</body>
+
+</html>
